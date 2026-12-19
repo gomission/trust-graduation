@@ -1,6 +1,6 @@
 {
   "name": "@trust-graduation/core",
-  "version": "0.2.0-beta.6",
+  "version": "0.2.0-beta.7",
   "description": "Embeddable permission, evidence, and approval protocol for human-gated agent autonomy.",
   "type": "module",
   "types": "./src/index.d.ts",
@@ -41,6 +41,9 @@
     "schemas/",
     "docs/",
     "examples/",
+    "test/turn-boundary.test.js",
+    "test/turn-conformance.test.js",
+    "test/turn-demo.test.js",
     "packages/python/README.md",
     "packages/go/README.md",
     "LICENSE",
@@ -50,7 +53,7 @@
   ],
   "scripts": {
     "test": "node --test",
-    "test:turns": "node --test test/turn-boundary.test.js",
+    "test:turns": "node --test test/turn-boundary.test.js test/turn-conformance.test.js test/turn-demo.test.js",
     "demo:turns": "node src/cli.js turn-demo",
     "test:schemas": "npm test --prefix packages/mission-schemas",
     "test:all": "npm test && npm run test:schemas",

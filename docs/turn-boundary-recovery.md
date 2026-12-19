@@ -13,7 +13,7 @@ use WSL on Windows). No account, API key, model, or external service is needed.
 The package downloads on first use:
 
 ```bash
-npx -y @trust-graduation/core@0.2.0-beta.5 turn-demo --output ./recovery-proof
+npx -y @trust-graduation/core@0.2.0-beta.7 turn-demo --output ./recovery-proof
 ```
 
 Or run from source, with Git and no dependency installation:
@@ -81,6 +81,15 @@ From this source checkout, with Node.js 18+ on a local POSIX filesystem:
 ```bash
 npm run test:turns
 ```
+
+From a project with beta.7 installed, use
+`npm run test:turns --prefix node_modules/@trust-graduation/core`.
+
+Two cases kill the worker after the synthetic provider records its effect,
+then kill the recovery worker immediately before or after receipt persistence.
+During a lookup outage the outcome stays unknown and the grant stays spent.
+Once matching evidence returns, recovery completes with one provider call.
+These are test checkpoints, not simulations of torn writes or disk failure.
 
 The tests start a new Node process for each request, human-decision fixture,
 and resume. At selected checkpoints the parent sends `SIGKILL` and waits for
