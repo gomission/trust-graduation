@@ -99,7 +99,9 @@ key authenticates only fixture decisions and must never be used in production.
 - `request({ requestId, policyId, action })` persists the exact action and returns
   `pending_approval` immediately. End the agent turn here. Keep `requestId`
   stable across transport retries; changed arguments or policy under the same
-  identifier are rejected. Policy ID is included in the action's hashed constraints.
+  identifier are rejected. Separate occurrences need separate IDs even when
+  payload and time match. See [adapter identity checks](turn-workflow-conformance.md#execution-identity).
+  Policy ID is included in the action's hashed constraints.
 - `decide({ requestId, decision })` is called by the separate trusted approval
   host. The callback authenticates a decision bound to the request ID, policy,
   and action hash. An approval also carries an exact-action grant. A denial is
