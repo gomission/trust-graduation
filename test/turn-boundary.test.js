@@ -7,7 +7,7 @@ import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createFileTurnStore } from "../examples/turn-boundary/file-store.mjs";
 import { createTurnWorkflow } from "../examples/turn-boundary/workflow.mjs";
-import { createApprovalGrant } from "../src/index.js";
+import { createApprovalGrant, digestObject } from "../src/index.js";
 
 const worker = fileURLToPath(new URL("../examples/turn-boundary/fixture-worker.mjs", import.meta.url));
 
@@ -101,6 +101,59 @@ for (const point of ["provider_accepted", "receipt_persisted"]) {
     assert.equal(recovered.status, "completed");
     assert.equal((await run(root, "resume")).status, "completed");
     assert.equal(calls(root), 1);
+  });
+}
+
+for (const point of ["before_receipt", "receipt_persisted"]) {
+  test(`second SIGKILL at ${point} preserves spent authority and one provider effect`, async t => {
+    const root = workspace(t);
+    const approved = await approve(root);
+    const { requestId, binding, decision } = approved;
+    const host = createFileTurnStore(path.join(root, "host"));
+    const provider = createFileTurnStore(path.join(root, "provider"));
+    const key = binding.actionHash.slice(7);
+
+    await run(root, "resume", "pause-provider_accepted", "provider_accepted");
+    const effect = provider.get(key);
+    assert.equal(effect.revision, 0);
+    assert.equal(effect.inputHash, binding.inputHash);
+    assert.equal(effect.result.delivered, true);
+
+    function check(status) {
+      const record = host.get(requestId);
+      assert.equal(record.status, status);
+      assert.equal(record.reconciliationRequired, status !== "completed");
+      assert.deepEqual(record.decision, decision);
+      assert.deepEqual(record.binding, binding);
+      assert.deepEqual(host.consume(decision.approval), { ok: false, reason: "grant_already_consumed" });
+      assert.equal(calls(root), 1);
+      assert.deepEqual(provider.get(key), effect);
+      return host.readReceipt(requestId);
+    }
+
+    assert.equal(check("executing"), null);
+    await run(root, "resume", `pause-${point}`, point);
+    const saved = check("executing");
+    if (point === "before_receipt") assert.equal(saved, null);
+    else assert.equal(saved.reconciled, true);
+
+    // Without independent evidence even a spent grant cannot establish completion.
+    const offline = await run(root, "resume", "lookup-offline");
+    assert.ok(offline.failed.some(entry => entry.reason === "provider_evidence_unavailable"));
+    assert.deepEqual(check("outcome_unknown"), saved);
+
+    const recovered = await run(root, "resume");
+    const receipt = check("completed");
+    assert.equal(receipt.revision, 0);
+    assert.equal(receipt.reconciled, true);
+    assert.equal(receipt.outcome, "provider_confirmed");
+    assert.equal(receipt.actionHash, binding.actionHash);
+    assert.equal(receipt.grantId, decision.approval.grantId);
+    assert.equal(receipt.providerResultHash, digestObject(effect.result));
+    assert.equal(recovered.receiptId, receipt.receiptId);
+    if (saved) assert.deepEqual(receipt, saved);
+    assert.equal((await run(root, "resume")).receiptId, receipt.receiptId);
+    assert.deepEqual(check("completed"), receipt);
   });
 }
 

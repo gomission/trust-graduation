@@ -26,6 +26,7 @@ const store = {
   async writeReceipt(id, receipt) {
     if (mode === "receipt-store-offline") throw new Error("synthetic_receipt_store_offline");
     if (mode === "receipt-store-lies") return true;
+    if (mode === "pause-before_receipt" && receipt.reconciled === true) await checkpoint("before_receipt");
     backing.writeReceipt(id, receipt);
     if (mode === "pause-receipt_persisted") await checkpoint("receipt_persisted");
     return true;
@@ -59,6 +60,7 @@ const workflow = await factory({
     return evidence.result;
   },
   lookupProviderEvidence: async record => {
+    if (mode === "lookup-offline") throw new Error("synthetic_lookup_offline");
     const provider = createFileTurnStore(path.join(root, "provider"));
     return provider.get(record.binding.actionHash.slice(7));
   }
