@@ -1,7 +1,7 @@
 # Approval recovery over MCP stdio
 
 This reference uses the official TypeScript SDK's separate client and server
-packages, pinned to 2.1.0. The client spawns a separate local MCP provider. The
+packages, pinned to 2.6.0. The client spawns a separate local MCP provider. The
 business effect is a synthetic message ledger, and decisions use the public
 test authority from the turn fixture. No email is sent and no real human is
 authenticated. The core package still has no runtime dependencies.

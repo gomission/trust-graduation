@@ -19,7 +19,7 @@ for (const session of sessions) {
   assert.equal(session.server.name, "synthetic-message-provider");
   assert.notEqual(session.clientPid, session.providerPid);
 }
-const proof = { ...report, integration: "official-mcp-typescript-sdk-2.1.0-stdio",
+const proof = { ...report, integration: "official-mcp-typescript-sdk-2.6.0-stdio",
   externalActions: 0, syntheticBusinessProvider: true, syntheticApprovalAuthority: true, sessions };
 fs.writeFileSync(path.join(report.evidenceDirectory, "mcp-result.json"), JSON.stringify(proof, null, 2) + "\n", { flag: "wx", mode: 0o600 });
 console.log(`MCP_RECOVERY_RESULT ${JSON.stringify(proof)}`);
