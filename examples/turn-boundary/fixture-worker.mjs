@@ -9,9 +9,8 @@ import { canonicalJson, createApprovalGrant, digestObject } from "../../src/inde
 import { createFileTurnStore } from "./file-store.mjs";
 import { createTurnWorkflow } from "./workflow.mjs";
 
-const [root, command, mode = "normal", adapterPath] = process.argv.slice(2);
-if (!root || !command) throw new Error("usage: fixture-worker.mjs WORKSPACE request|approve|deny|resume [MODE]");
-const requestId = "message-1";
+const [root, command, mode = "normal", adapterPath, requestId = "message-1"] = process.argv.slice(2);
+if (!root || !command) throw new Error("usage: fixture-worker.mjs WORKSPACE request|approve|deny|resume|expect-conflict|foreign-decision [MODE] [ADAPTER] [REQUEST_ID]");
 const fixedNow = new Date(mode === "expired" ? "2026-09-27T12:11:00Z" : "2026-09-27T12:00:00Z");
 const signingKey = "synthetic-test-authority-only-not-a-production-credential";
 const sign = decision => crypto.createHmac("sha256", signingKey).update(canonicalJson(decision)).digest("hex");
@@ -70,23 +69,36 @@ for (const method of ["request", "decide", "resume", "reconcile", "inspect"]) {
 }
 
 let result;
-if (command === "request") {
-  result = await workflow.request({
+if (command === "request" || command === "expect-conflict") {
+  const args = {
     requestId, policyId: mode === "changed-policy" ? "human-message-v2" : "human-message-v1",
     action: {
       actionClass: "email.send.external", workspace: "synthetic-workspace", principal: "fixture-human",
       requestedBy: "fixture-agent", target: "recipient@example.invalid",
       input: { to: "recipient@example.invalid", body: mode === "changed-input" ? "Changed body" : "Approved message" }
     }
-  });
+  };
+  if (command === "expect-conflict") {
+    try {
+      await workflow.request(args);
+    } catch (error) {
+      if (error.message !== "request_id_conflict") throw error;
+      result = { rejected: error.message };
+    }
+    if (!result) throw new Error("expected request_id_conflict");
+  } else result = await workflow.request(args);
   if (mode === "pause-pending") await checkpoint("pending_persisted");
+} else if (command === "foreign-decision") {
+  const decision = backing.get("message-1").decision;
+  result = await workflow.decide({ requestId, decision });
 } else if (command === "approve" || command === "deny") {
   const record = await workflow.inspect(requestId);
   const decision = {
     requestId, actionHash: record.binding.actionHash, policyId: record.policyId,
     state: command === "approve" ? "approved" : "denied",
     ...(command === "approve" ? { approval: createApprovalGrant({
-      binding: record.binding, grantId: "fixture-grant-1", issuer: "fixture-human-host", issuedAt: fixedNow.toISOString()
+      binding: record.binding, grantId: "fixture-grant-" + requestId.slice("message-".length),
+      issuer: "fixture-human-host", issuedAt: fixedNow.toISOString()
     }) } : {})
   };
   result = await workflow.decide({ requestId, decision: {
