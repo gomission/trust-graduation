@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0-beta.7 — 2026-12-19
+
+- Add execution identity to the five-case `conformance-turns` report (version 2).
+  Separate intents with identical inputs and timestamps need distinct approvals and receipts.
+  Consumers that parse the report should check its version and select scenarios by ID.
+  The wire protocol and four-case `turn-demo` are unchanged.
+- Ship the turn test suite, including two second-crash regressions around receipt persistence.
+  Both verify one provider effect and a spent grant during a lookup outage.
+- Update the optional MCP stdio example to SDK 2.6.0, Zod 4.6.7 and locked cross-spawn 7.1.2.
+  The core retains zero runtime dependencies. CI actions now use Node 24 while project tests use Node 22.
+
 ## 0.2.0-beta.6 — 2026-10-26
 
 - Add eight deterministic provider-gate regression tests for expiry across asynchronous authentication and consumption, immutable input/grant snapshots, spent-grant retention, pre-execution mutation and replay.

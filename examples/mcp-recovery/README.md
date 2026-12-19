@@ -20,7 +20,9 @@ To choose a new evidence directory:
 npm run demo --prefix examples/mcp-recovery -- ./mcp-proof
 ```
 
-The four checks run in fresh host processes. In the response-loss case, the MCP
+The five checks run in fresh host processes. The execution identity check
+uses two distinct intents with the same payload and time. Each requires its
+own approval and receipt. Replays keep the total at two provider calls. In the response-loss case, the MCP
 server persists its effect, signals the test driver through stderr and withholds
 its response. The driver kills the client process with SIGKILL. A new client
 queries `lookup_message` over a new MCP connection; it does not retry

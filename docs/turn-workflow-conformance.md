@@ -10,9 +10,14 @@ From this checkout, on Node.js 18+ and a local POSIX filesystem:
 node src/cli.js conformance-turns ./examples/turn-workflow-adapter.mjs --json
 ```
 
-Use this checkout for the five-case runner. The published beta.6 runner
-checks four cases. To test your own adapter from this checkout, choose a
-new output directory:
+With beta.7 installed locally, run the same five-case check from your project root.
+The beta.6 runner checks four cases.
+
+```bash
+npx trust-graduation conformance-turns ./node_modules/@trust-graduation/core/examples/turn-workflow-adapter.mjs --json
+```
+
+To test your own adapter from this checkout, choose a new output directory:
 
 ```bash
 node src/cli.js conformance-turns ./adapter.mjs --output ./adapter-proof

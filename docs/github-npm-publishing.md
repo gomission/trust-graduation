@@ -29,7 +29,8 @@ The npm package is the embeddable runtime. It should include:
 - `src/` - runtime implementation and TypeScript declarations.
 - `schemas/` - protocol schemas.
 - `docs/` - public docs and PDF protocol packet.
-- `examples/` - minimal embed examples.
+- `examples/` - embed and recovery examples.
+- `test/turn-*.test.js` - the three turn suites listed in the package manifest.
 - `packages/*/README.md` - language-port status.
 - `README.md`, `LICENSE`.
 

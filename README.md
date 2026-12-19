@@ -47,7 +47,7 @@ Try the guided recovery walkthrough (Node.js 18+
 on macOS or Linux; use WSL on Windows):
 
 ```bash
-npx -y @trust-graduation/core@0.2.0-beta.5 turn-demo
+npx -y @trust-graduation/core@0.2.0-beta.7 turn-demo
 ```
 
 It kills and restarts real workers, narrates four outcomes, and saves the host
@@ -58,11 +58,14 @@ also show how to keep evidence in a directory you choose.
 
 The fixture sends no messages. An unknown provider outcome remains explicitly
 unresolved; it never triggers an automatic resend. Run the wider interruption
-matrix with `npm run test:turns`.
+matrix from the checkout with `npm run test:turns`. From an installed copy, run
+`npm run test:turns --prefix node_modules/@trust-graduation/core` to exercise
+both second-crash checkpoints and adapter controls.
 
 Bring a compatible workflow to [the interruption runner](docs/turn-workflow-conformance.md)
 with `conformance-turns ./adapter.mjs`. A separate [official MCP SDK example](examples/mcp-recovery/README.md)
-runs the same four scenarios across a real stdio connection and a separate
+runs five scenarios in report v2, including separate approvals for identical
+requests at the same time. It uses a real stdio connection and a separate
 synthetic provider process. The [engineering note](docs/recovery-engineering-note.md)
 explains the late-response race this work uncovered.
 
@@ -322,7 +325,7 @@ Future hosted federation or enterprise support can issue stronger tokens without
 
 ## Status
 
-Core package status: `0.2.0-beta.6` (experimental beta candidate).
+Core package status: `0.2.0-beta.7` (experimental beta candidate).
 
 Portable protocol schema status: experimental v0.1 at `trustgraduation.org/spec/0.1/`.
 
